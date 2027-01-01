@@ -1,0 +1,29 @@
+{
+  "name": "students-biennale",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "next build && node --test tests/site.test.mjs"
+  },
+  "dependencies": {
+    "mongoose": "^9.14.2",
+    "next": "^16.5.3",
+    "qr-scanner": "^1.4.2",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "mongodb-memory-server": "^12.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}

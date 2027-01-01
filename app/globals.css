@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f0ede6;
+  --color-blue: #143aab;
+  --color-red: #e22b1e;
+  --color-black: #000;
+  --color-green: #12803c;
+  --font-sans: var(--font-grotesk), system-ui, sans-serif;
+  --font-anton: var(--font-anton-local), Impact, sans-serif;
+}
+
+/* Side-by-side layout: laptops and tablets held sideways. */
+@custom-variant wide (@media (min-width: 768px) and (orientation: landscape));
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-black antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-14 items-center justify-center border border-black bg-blue px-6 py-3 text-center text-lg font-bold text-white disabled:opacity-60;
+  }
+  .btn-plain {
+    @apply bg-cream text-black;
+  }
+  .field {
+    @apply block min-h-13 w-full border border-black bg-white px-3 py-2 text-base;
+  }
+  .alert {
+    @apply border border-black bg-red p-3 font-bold text-white;
+  }
+}
