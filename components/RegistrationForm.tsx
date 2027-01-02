@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { send } from "@/lib/post";
-import { CLASSES, FIELDS, validateStudent, type Errors, type Field, type StudentInput } from "@/lib/validate";
+import { CLASSES, FIELDS, SECTORS, validateStudent, type Errors, type Field, type StudentInput } from "@/lib/validate";
 
 const LABELS: Record<Field, [label: string, props?: React.ComponentProps<"input">]> = {
   name: ["Name (in English)", { autoComplete: "name", autoCapitalize: "words", maxLength: 60 }],
   phone: ["Mobile number", { type: "tel", autoComplete: "tel", inputMode: "tel", maxLength: 16 }],
   school: ["School", { autoCapitalize: "words", maxLength: 80 }],
   class: ["Class"],
-  sector: ["Sector", { autoCapitalize: "characters", maxLength: 40 }],
+  sector: ["Sector"],
   unit: ["Unit", { autoCapitalize: "words", maxLength: 40 }],
 };
+
+const OPTIONS: Partial<Record<Field, string[]>> = { class: CLASSES, sector: SECTORS };
 
 type Props = {
   endpoint: string;
@@ -65,10 +67,13 @@ export default function RegistrationForm({ endpoint, method, initial, submitLabe
     <form onSubmit={submit} noValidate className="space-y-5">
       {FIELDS.map((field) => {
         const [label, props] = LABELS[field];
+        const options = OPTIONS[field];
+        const saved = initial?.[field] ?? "";
+        const unlisted = Boolean(options && saved && !options.includes(saved));
         const common = {
           id: field,
           name: field,
-          defaultValue: initial?.[field] ?? "",
+          defaultValue: unlisted ? "" : saved,
           className: "field",
           "aria-invalid": Boolean(errors[field]),
           "aria-describedby": errors[field] ? `${field}-error` : undefined,
@@ -76,14 +81,15 @@ export default function RegistrationForm({ endpoint, method, initial, submitLabe
         return (
           <div key={field}>
             <label htmlFor={field} className="mb-1 block font-bold">{label}</label>
-            {field === "class" ? (
+            {options ? (
               <select {...common}>
-                <option value="" disabled>Choose your class</option>
-                {CLASSES.map((option) => <option key={option}>{option}</option>)}
+                <option value="" disabled>Choose your {field}</option>
+                {options.map((option) => <option key={option}>{option}</option>)}
               </select>
             ) : (
               <input {...common} {...props} />
             )}
+            {unlisted && <p className="mt-1">Saved as &ldquo;{saved}&rdquo;, which is not in the list.</p>}
             {errors[field] && <p id={`${field}-error`} className="mt-1 font-bold text-red">{errors[field]}</p>}
           </div>
         );

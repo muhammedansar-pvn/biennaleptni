@@ -5,6 +5,11 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/ticket/[token]/pass.png": ["./assets/fonts/*", "./public/logo.png"],
   },
+  // The blank certificate must not be downloadable from the site.
+  images: { localPatterns: [{ pathname: "/logo.png" }] },
+  async redirects() {
+    return [{ source: "/certificate-template.png", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       {

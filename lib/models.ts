@@ -22,7 +22,13 @@ registrationSchema.index({ nameKey: 1, phone: 1 }, { unique: true });
 
 const counterSchema = new Schema({ _id: text, seq: { type: Number, default: 0 } });
 
-const settingSchema = new Schema({ _id: text, registrationOpen: { type: Boolean, default: true } });
+const settingSchema = new Schema({
+  _id: text,
+  registrationOpen: { type: Boolean, default: true },
+  // Certificate download window. No start means it has not been opened.
+  certStart: { type: Date, default: null },
+  certEnd: { type: Date, default: null },
+});
 
 const rateLimitSchema = new Schema({ _id: text, count: Number, expiresAt: Date });
 rateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });

@@ -48,6 +48,9 @@ export default function RegistrationList({ students }: { students: Student[] }) 
               <button onClick={() => remove(student)} disabled={deleting === student.id} className="btn bg-red px-4">
                 {deleting === student.id ? "..." : "Delete"}
               </button>
+              {student.entry && (
+                <a href={`/api/admin/certificates/${student.id}`} className="btn btn-plain col-span-3 min-h-12 px-4 text-base">Download certificate</a>
+              )}
             </div>
           </li>
         ))}

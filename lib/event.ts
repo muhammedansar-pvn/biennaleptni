@@ -7,6 +7,7 @@ export const EVENT = {
   host: "SSF Puthanathani Division",
   date: "Sunday, 10 January 2027",
   place: "Randathani",
+  url: "https://biennaleptni.vercel.app/",
   time: TBA,
   venue: TBA,
   contact: TBA,

@@ -6,6 +6,10 @@ import { connectDb, isRegistrationOpen } from "@/lib/db";
 import { formatTime } from "@/lib/format";
 import { Registration } from "@/lib/models";
 import { searchFilter } from "@/lib/search";
+import { isTemplateMissing } from "@/lib/certificate";
+import { getCertificateWindow, toIstInput } from "@/lib/certificateWindow";
+import { SECTORS } from "@/lib/validate";
+import CertificatePanel from "./CertificatePanel";
 import RegistrationList from "./RegistrationList";
 import RegistrationSwitch from "./RegistrationSwitch";
 
@@ -29,7 +33,7 @@ export default async function AdminPage({ searchParams }: {
   if (query.status === "not-entered") filter.enteredAt = null;
 
   await connectDb();
-  const [open, sectors, found, rows] = await Promise.all([
+  const [open, counts, found, rows, certificates, templateMissing] = await Promise.all([
     isRegistrationOpen(),
     Registration.aggregate<{ _id: string; registered: number; entered: number }>([
       { $group: { _id: "$sector", registered: { $sum: 1 }, entered: { $sum: { $cond: ["$enteredAt", 1, 0] } } } },
@@ -37,7 +41,21 @@ export default async function AdminPage({ searchParams }: {
     ]),
     Registration.countDocuments(filter),
     Registration.find(filter).sort({ _id: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).lean(),
+    getCertificateWindow(),
+    isTemplateMissing(),
   ]);
+  // The fixed list in its own order, then any other value that was saved earlier.
+  const sectors = [
+    ...SECTORS.map((name) => counts.find((c) => c._id === name) ?? { _id: name, registered: 0, entered: 0 }),
+    ...counts.filter((c) => !SECTORS.includes(c._id)),
+  ];
+  const label = (name: string) => (SECTORS.includes(name) ? name : `${name} (not in list)`);
+  const { start, end, status } = certificates;
+  const summary = {
+    soon: start ? `Opens ${formatTime(start)}.` : "Not opened yet.",
+    open: end ? `Closes ${formatTime(end)}.` : "Stays open until you close it.",
+    closed: end ? `Closed ${formatTime(end)}.` : "",
+  }[status];
   const total = (key: "registered" | "entered") => sectors.reduce((sum, sector) => sum + sector[key], 0);
   const pages = Math.max(1, Math.ceil(found / PAGE_SIZE));
   const pageLink = (number: number) => `/admin?${new URLSearchParams({ ...query, page: String(number) })}`;
@@ -59,10 +77,20 @@ export default async function AdminPage({ searchParams }: {
         <section className="grid gap-3 border-b border-black p-4 sm:grid-cols-2">
           <RegistrationSwitch open={open} />
           <a href="/api/admin/export" download className="btn btn-plain">Export CSV</a>
+          <Link href="/admin/reports" className="btn btn-plain sm:col-span-2">WhatsApp reports</Link>
         </section>
 
-        <details className="border-b border-black p-4" open={sectors.length > 0 && sectors.length <= 8}>
-          <summary className="cursor-pointer font-bold">Counts by sector ({sectors.length})</summary>
+        <CertificatePanel
+          status={status}
+          summary={summary}
+          start={toIstInput(start)}
+          end={toIstInput(end)}
+          templateMissing={templateMissing}
+          sectors={sectors.filter((s) => s.entered).map((s) => ({ name: s._id, entered: s.entered }))}
+        />
+
+        <details className="border-b border-black p-4">
+          <summary className="cursor-pointer font-bold">Counts by sector</summary>
           <table className="mt-3 w-full text-left">
             <thead>
               <tr className="border-b border-black"><th className="py-2">Sector</th><th className="text-right">Registered</th><th className="text-right">Entered</th></tr>
@@ -70,7 +98,7 @@ export default async function AdminPage({ searchParams }: {
             <tbody>
               {sectors.map((sector) => (
                 <tr key={sector._id} className="border-b border-black">
-                  <td className="py-2 [overflow-wrap:anywhere]">{sector._id}</td>
+                  <td className="py-2 [overflow-wrap:anywhere]">{label(sector._id)}</td>
                   <td className="text-right">{sector.registered}</td>
                   <td className="text-right">{sector.entered}</td>
                 </tr>
@@ -83,7 +111,7 @@ export default async function AdminPage({ searchParams }: {
           <input name="q" type="search" defaultValue={query.q} placeholder="Name, phone or ID" aria-label="Search" maxLength={60} className="field" />
           <select name="sector" defaultValue={query.sector} aria-label="Sector" className="field">
             <option value="">All sectors</option>
-            {sectors.map((sector) => <option key={sector._id}>{sector._id}</option>)}
+            {sectors.map((sector) => <option key={sector._id} value={sector._id}>{label(sector._id)}</option>)}
           </select>
           <select name="status" defaultValue={query.status} aria-label="Entry status" className="field">
             <option value="">Everyone</option>

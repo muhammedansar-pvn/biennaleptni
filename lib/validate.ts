@@ -1,12 +1,27 @@
 // Shared by the browser forms and the server.
 export const CLASSES = ["Plus One", "Plus Two"];
 
+export const SECTORS = [
+  "Randathani East",
+  "Randathani West",
+  "Puthanathani",
+  "Parammalangadi",
+  "Valavannoor",
+  "Vettichira",
+  "Athavanad",
+  "Kalpakanchery",
+  "Kanmanam",
+  "Pattarnadakkavu",
+  "Thirunavaya",
+  "Thuvvakkad",
+];
+
 export const FIELDS = ["name", "phone", "school", "class", "sector", "unit"] as const;
 export type Field = (typeof FIELDS)[number];
 export type StudentInput = Record<Field, string>;
 export type Errors = Partial<Record<Field, string>>;
 
-const MAX: Partial<Record<Field, number>> = { name: 60, school: 80, sector: 40, unit: 40 };
+const MAX: Partial<Record<Field, number>> = { name: 60, school: 80, unit: 40 };
 
 const tidy = (value: unknown) =>
   String(value ?? "")
@@ -33,12 +48,12 @@ export function validateStudent(input: Record<string, unknown>) {
     phone: normalizePhone(input.phone),
     school: tidy(input.school),
     class: tidy(input.class),
-    sector: tidy(input.sector).toUpperCase(),
+    sector: tidy(input.sector),
     unit: tidy(input.unit),
   };
   const errors: Errors = {};
 
-  for (const field of ["name", "school", "sector", "unit"] as const) {
+  for (const field of ["name", "school", "unit"] as const) {
     if (data[field].length < 2) errors[field] = `Enter your ${field}.`;
     else if (data[field].length > MAX[field]!) errors[field] = `Use ${MAX[field]} characters or fewer.`;
     else if (!/^[\x20-\x7E]+$/.test(data[field])) errors[field] = "Please type this in English.";
@@ -48,6 +63,7 @@ export function validateStudent(input: Record<string, unknown>) {
   }
   if (!isPhone(data.phone)) errors.phone = "Enter a valid 10-digit mobile number.";
   if (!CLASSES.includes(data.class)) errors.class = "Choose your class.";
+  if (!SECTORS.includes(data.sector)) errors.sector = "Choose your sector.";
 
   return { data, errors, ok: Object.keys(errors).length === 0 };
 }

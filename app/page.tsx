@@ -35,9 +35,8 @@ export default function Home() {
             </div>
           ))}
         </dl>
-        <footer className="flex flex-1 items-end justify-between gap-4 p-4">
+        <footer className="flex flex-1 items-end p-4">
           <strong>{EVENT.host}</strong>
-          <Link href="/login" className="py-2 text-sm underline">Staff login</Link>
         </footer>
       </div>
     </main>
