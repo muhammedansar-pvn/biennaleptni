@@ -8,7 +8,7 @@ export const EVENT = {
   date: "Sunday, 10 January 2027",
   place: "Randathani",
   url: "https://biennaleptni.vercel.app/",
-  time: TBA,
-  venue: TBA,
+  time: "6:00 PM",
+  venue: "NES Turf",
   contact: TBA,
 };
